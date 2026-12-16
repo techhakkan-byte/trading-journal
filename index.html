@@ -5338,7 +5338,7 @@ function dropAtCaret0(root,r,p){let el=r&&r.startContainer;if(el&&el.nodeType===
  const c=el.childNodes[r.startOffset];c?el.insertBefore(p,c):el.appendChild(p)}
 
 /* format bubble: ✕ close button + Esc */
-function sybClose(){const b=document.getElementById('sybub');if(b)b.classList.remove('on');try{fmtClose()}catch(e){}window._sybX=1;try{const s=getSelection();if(typeof SYBX!=='undefined')SYBX=s?s.toString():'';if(s&&s.rangeCount)s.collapseToEnd()}catch(e){}}
-{const _b=syBub;syBub=function(){_b.apply(this,arguments);const b=document.getElementById('sybub');if(b&&!b.querySelector('.sybx')){b.insertAdjacentHTML('beforeend',`<span class='sybs'></span><button type='button' class='sybx' title='Закрыть (Esc)' aria-label='Закрыть панель' onmousedown='event.preventDefault()' onclick='sybClose()'>✕</button>`)}}}
+var sybHold=0;function sybClose(){sybHold=Date.now()+250;const b=document.getElementById('sybub');if(b)b.classList.remove('on');try{fmtClose()}catch(e){}window._sybX=1;try{const s=getSelection();if(typeof SYBX!=='undefined')SYBX=s?s.toString():'';if(s&&s.rangeCount)s.collapseToEnd()}catch(e){}}
+{const _b=syBub;syBub=function(){if(Date.now()<sybHold){const b0=document.getElementById('sybub');if(b0)b0.classList.remove('on');return}_b.apply(this,arguments);const b=document.getElementById('sybub');if(b&&!b.querySelector('.sybx')){b.insertAdjacentHTML('beforeend',`<span class='sybs'></span><button type='button' class='sybx' title='Закрыть (Esc)' aria-label='Закрыть панель' onpointerdown='event.preventDefault();event.stopPropagation();sybClose()' onmousedown='event.preventDefault();event.stopPropagation()' onclick='event.preventDefault();event.stopPropagation();sybClose()'>✕</button>`)}}}
 document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;const b=document.getElementById('sybub');if(b&&b.classList.contains('on')){ev.preventDefault();ev.stopPropagation();sybClose()}},true);
 </script></body></html>
