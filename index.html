@@ -1986,6 +1986,31 @@ body>.ntnm button{background:rgba(255,255,255,.04)!important}body>.ntnm button:h
 #capp .capok{border:0;background:#c6f366;color:#141a0a;border-radius:10px;padding:8px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer}#capp .capdel{border:0;background:none;color:#9a9ca6;font-size:13px;cursor:pointer;padding:6px}
 [data-tj="light"] #capp{background:#fff;border-color:#e3e5ea;box-shadow:0 18px 50px rgba(0,0,0,.14)}[data-tj="light"] #capp input{background:#f4f5f7;border-color:#e3e5ea;color:#1f2329}
 #sybub[data-fmt]:not(.on){display:none!important}#sybub.on{display:flex!important}
+/* ===== readable doctrine text ===== */
+.syrd,.syed.bltx2,#sysed.syed{font-size:15px;line-height:1.75;letter-spacing:.003em;color:color-mix(in srgb,var(--tx) 90%,transparent)}
+.syrd p,.syed p{margin:0 0 .7em}
+.syrd li,.syed li{margin:.35em 0;padding-left:2px}
+.syrd ul,.syrd ol,.syed ul,.syed ol{padding-left:1.4em;margin:.4em 0 .9em}
+.syrd li::marker,.syed li::marker{color:color-mix(in srgb,var(--tx) 45%,transparent)}
+.syrd li>p,.syed li>p{margin:.2em 0 .45em}
+.syrd b,.syrd strong,.syed b,.syed strong{font-weight:650;color:var(--tx)}
+.syrd h3,.syed h3{font-size:17px;line-height:1.4;font-weight:650;color:var(--tx);margin:1.6em 0 .55em;letter-spacing:-.005em}
+.syrd h3:first-child,.syed h3:first-child{margin-top:.2em}
+.syrd h4,.syed h4{font-size:15px;font-weight:650;margin:1.3em 0 .4em}
+.syrd p,.syrd li,.syrd h3,.syrd h4,.syrd blockquote[data-co]{max-width:78ch}
+.syrd u,.syed u{text-decoration-thickness:1px;text-underline-offset:3px}
+.syrd code,.syed code{font-size:.9em;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--tx) 8%,transparent)}
+/* ❞ quote */
+.syrd blockquote[data-co="q"],.syed blockquote[data-co="q"],.ntv blockquote[data-co="q"],.nted blockquote[data-co="q"]{border:0!important;border-left:3px solid color-mix(in srgb,var(--p,#c6f366) 70%,transparent)!important;border-radius:0!important;background:none!important;margin:1em 0!important;padding:.15em 0 .15em 1.1em!important;font-size:1.04em;font-style:italic;color:var(--tx)}
+.syrd blockquote[data-co="q"] p:last-child,.syed blockquote[data-co="q"] p:last-child{margin-bottom:0}
+/* ★ highlighted line */
+.syrd blockquote[data-co="hl"],.syed blockquote[data-co="hl"],.ntv blockquote[data-co="hl"],.nted blockquote[data-co="hl"]{border:0!important;border-left:3px solid #f5c542!important;border-radius:0 10px 10px 0!important;background:rgba(245,197,66,.09)!important;margin:.9em 0!important;padding:.55em .95em!important;color:var(--tx);font-weight:500}
+.syrd blockquote[data-co="hl"] p:last-child,.syed blockquote[data-co="hl"] p:last-child{margin-bottom:0}
+[data-tj="light"] .syrd blockquote[data-co="hl"],[data-tj="light"] .syed blockquote[data-co="hl"]{background:rgba(245,197,66,.16)!important;border-left-color:#d4a017!important}
+/* — divider (only ours; imported Notion lines stay hidden) */
+.syrd hr[data-v],.syed hr[data-v],.ntv hr[data-v],.nted hr[data-v]{display:block!important;border:0!important;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tx) 22%,transparent) 15%,color-mix(in srgb,var(--tx) 22%,transparent) 85%,transparent);margin:1.6em 0!important}
+.syed hr[data-v]{cursor:default}
+.syrd hr[data-v]+p:has(>br:only-child){display:none}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head><body>
 <aside id='side'><div class='sdb' data-v='dash' onclick='go(this.dataset.v)'><b>TRADING</b> Journal</div><button class='sdadd' onclick='openPos()'>+ Добавить позицию</button><div class='sdl'>АНАЛИТИКА</div><button class='sdi' data-s='dash' onclick="go('dash')"><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 15a8 8 0 1 1 16 0'/><path d='m12 15 4-4'/></svg><span>Дашборд</span></button><button class='sdi' data-s='pos' onclick="go('pos')"><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6h16M4 12h16M4 18h10'/></svg><span>Журнал</span></button><button class='sdi' data-s='rev' onclick="go('rev')"><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20V10M10 20V4M16 20v-7M22 20H2'/></svg><span>Перформанс</span></button><div class='sdsep'></div><div class='sdl'>ЗАПИСИ</div><button class='sdi' data-s='plans' onclick="go('plans')"><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.5'/></svg><span>Торговые планы</span></button><button class='sdi' data-s='sys' onclick="go('sys')"><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='m12 3 9 5-9 5-9-5z'/><path d='m3 13 9 5 9-5'/></svg><span>Торговая система</span></button><button class='sdi' data-s='notes' onclick="go('notes')"><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z'/><path d='M14 3v5h5M9 13h6M9 17h4'/></svg><span>Заметки</span></button><button class='sdi' data-s='errs' onclick="go('errs')"><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3.5 21.5 20h-19z'/><path d='M12 10v4.5M12 17.5v.01'/></svg><span>Ошибки</span></button><div class='sdsep'></div><div class='sdl'>СТАТИСТИКА</div><button class='sdi' data-s='bt' onclick="go('bt')"><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20h16'/><path d='M7 16V10M12 16V5M17 16v-4'/><path d='m4 9 4-3 4 2 5-4 3 2'/></svg><span>Бэктесты</span></button><div class='sdsep'></div><div class='sdl'>НАСТРОЙКИ</div><button class='sdi' data-s='acc' onclick="stab='acc';go('set')"><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='6' width='18' height='13' rx='2'/><path d='M3 10h18M16 15h2'/></svg><span>Аккаунты</span></button><button class='sdi' data-s='set' onclick="stab=stab==='acc'?'pairs':stab;go('set')"><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/></svg><span>Настройки</span></button><div class='sdsep'></div></aside><div class='top' data-v='dash' onclick='go(this.dataset.v)'><b>TRADING</b> Journal</div><div class="w">
@@ -5381,5 +5406,33 @@ function capSet(im,v){v=(v||'').trim().slice(0,200);
  if(ed){v?im.setAttribute('data-cap',v):im.removeAttribute('data-cap');ed.dispatchEvent(new Event('input',{bubbles:true}));try{if(typeof deSched==='function'&&ed.classList.contains('bltx2')){deSync(+ed.dataset.bi);deSched()}}catch(e){}capSched();toast(v?'Подпись сохранена':'Подпись убрана',1200);return}
  if(im.closest('.syrd')&&im.dataset.ii!=null){const ii=+im.dataset.ii;syMut(c=>{const t=c.querySelectorAll('img')[ii];if(t){v?t.setAttribute('data-cap',v):t.removeAttribute('data-cap')}});toast(v?'Подпись сохранена':'Подпись убрана',1200);return}
  const vm=im.closest('.ntvm,.ntv');if(vm&&typeof ngMut==='function'&&ngNote()){const idx=[...vm.querySelectorAll('img')].indexOf(im);ngMut(c=>{const t=c.querySelectorAll('img')[idx];if(t){v?t.setAttribute('data-cap',v):t.removeAttribute('data-cap')}});toast(v?'Подпись сохранена':'Подпись убрана',1200)}}
+
+
+/* ===== Text quality: quote ❞, highlighted line ★, divider —, readable typography ===== */
+/* keep blockquote data-co="q|hl" and <hr data-v> through the sanitizers */
+function txKeep(inner){return function(h){h=String(h==null?'':h);if(!/data-co="(q|hl)"|<hr[^>]*data-v/i.test(h))return inner.apply(this,arguments);
+ const x=h.replace(/<blockquote[^>]*data-co="(q|hl)"[^>]*>/gi,(m,v)=>`<blockquote>\u0005TQ${v}\u0006`).replace(/<hr[^>]*data-v[^>]*>/gi,'<p>\u0005TV\u0006</p>');
+ return inner.call(this,x).replace(/<blockquote>\u0005TQ(q|hl)\u0006/g,(m,v)=>`<blockquote data-co="${v}">`).replace(/<p>\u0005TV\u0006<\/p>/g,'<hr data-v="1">').replace(/\u0005TQ(q|hl)\u0006|\u0005TV\u0006/g,'')}}
+sanitIt=txKeep(sanitIt);sanit=txKeep(sanit);
+/* the importer's "plain quote" unwrapping must not touch our quotes */
+if(typeof syPlainQ==='function'){const _p=syPlainQ;syPlainQ=function(root){const keep=[...root.querySelectorAll('blockquote[data-co]')];return _p.apply(this,arguments)}}
+function txEd(){const s=getSelection();if(!s||!s.rangeCount)return null;let n=s.anchorNode;n=n&&(n.nodeType===1?n:n.parentNode);return n&&n.closest&&n.closest('.nted[contenteditable=true],#sysed')}
+function txBlk(node,e){let n=node&&(node.nodeType===1?node:node.parentNode);while(n&&n!==e&&!(n.nodeType===1&&/^(P|DIV|H2|H3|H4|LI|UL|OL|BLOCKQUOTE|PRE)$/.test(n.tagName)&&!n.hasAttribute('data-g')))n=n.parentNode;if(!n||n===e)return null;if(n.tagName==='LI'){const l=n.closest('ul,ol');if(l&&e.contains(l)&&l!==e)n=l}return n}
+function txWrap(co){const e=txEd()||$('#sysed');if(!e)return;e.focus();const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);
+ const inQ=(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentNode).closest(`blockquote[data-co="${co}"]`);
+ if(inQ&&e.contains(inQ)){const p=inQ.parentNode;while(inQ.firstChild)p.insertBefore(inQ.firstChild,inQ);inQ.remove();txDone(e,co==='q'?'Цитата убрана':'Выделение убрано');return}
+ const other=(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentNode).closest('blockquote[data-co="q"],blockquote[data-co="hl"]');if(other&&e.contains(other)){other.setAttribute('data-co',co);txDone(e);return}
+ let a=txBlk(r.startContainer,e),b=txBlk(r.endContainer,e);
+ if(!a){document.execCommand('formatBlock',false,'p');a=txBlk(getSelection().anchorNode,e);b=a}if(!a)return;
+ if(!b||b.parentNode!==a.parentNode){b=a}
+ const q=document.createElement('blockquote');q.setAttribute('data-co',co);a.parentNode.insertBefore(q,a);let n=a;const stop=b.nextSibling;while(n&&n!==stop){const nx=n.nextSibling;q.appendChild(n);n=nx}
+ const rg=document.createRange();rg.selectNodeContents(q);rg.collapse(false);s.removeAllRanges();s.addRange(rg);txDone(e)}
+function txHr(){const e=txEd()||$('#sysed');if(!e)return;e.focus();const s=getSelection();let b=s.rangeCount?txBlk(s.getRangeAt(0).endContainer,e):null;if(b){const q=b.closest('blockquote[data-co]');if(q&&e.contains(q))b=q}
+ const hr=document.createElement('hr');hr.setAttribute('data-v','1');const p=document.createElement('p');p.innerHTML='<br>';
+ if(b){b.after(hr);hr.after(p)}else{e.appendChild(hr);e.appendChild(p)}const rg=document.createRange();rg.setStart(p,0);rg.collapse(true);s.removeAllRanges();s.addRange(rg);txDone(e,'Разделитель добавлен')}
+function txDone(e,msg){try{e.dispatchEvent(new Event('input',{bubbles:true}))}catch(x){}try{sysIn()}catch(x){}try{if(e.classList.contains('bltx2')&&typeof deSync==='function'){deSync(+e.dataset.bi);deSched()}}catch(x){}const b=document.getElementById('sybub');if(b)b.classList.remove('on');if(msg)toast(msg,1100)}
+{const _c=sysCmd;sysCmd=function(c){if(c==='quote')return txWrap('q');if(c==='hl')return txWrap('hl');if(c==='hr')return txHr();return _c.apply(this,arguments)}}
+/* toolbar buttons: ★ highlight and — divider next to the quote */
+[typeof SYBI!=='undefined'?SYBI:null,typeof DETB!=='undefined'?DETB:null].forEach(A=>{if(!A)return;const i=A.findIndex(x=>x[0]==='quote');if(i<0||A.some(x=>x[0]==='hl'))return;A[i][2]='Цитата (ещё раз — убрать)';A.splice(i+1,0,['hl','<span style="font-size:13px">★</span>','Выделить строку (ещё раз — убрать)'],['hr','<span style="letter-spacing:-1px">—</span>','Разделитель'])});
 
 </script></body></html>
