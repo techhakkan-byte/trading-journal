@@ -4223,7 +4223,12 @@ window.addEventListener('scroll',()=>{const x=$('#syix');if(x)x.style.display='n
 /* --- редактор блока --- */
 var blkEd=null;
 function blNodes(c,hi){if(hi>=0){const s=blSec(c,hi);return s?{h:s.h,L:s.L}:null}const L=[];for(const n of [...c.childNodes]){if(n.nodeType===1&&n.tagName==='H2')break;L.push(n)}return{h:null,L}}
-function blSplit(L){const imgs=[],txt=document.createElement('div');let gl='a';L.forEach(n=>{if(n.nodeType===1&&(n.tagName==='IMG'||n.hasAttribute('data-g')||(n.tagName==='P'&&n.querySelector('img')&&!n.textContent.replace(/​/g,'').trim()))){if(n.hasAttribute&&n.hasAttribute('data-g'))gl=n.getAttribute('data-g')||gl;(n.tagName==='IMG'?[n]:[...n.querySelectorAll('img')]).forEach(im=>imgs.push(im.getAttribute('src')))}else txt.appendChild(n.cloneNode(true))});return{text:txt.innerHTML.trim(),imgs,gl}}
+function blSplit(L){const imgs=[],txt=document.createElement('div');let gl='a';
+ const isImg=n=>n.nodeType===1&&(n.tagName==='IMG'||n.hasAttribute('data-g')||(n.tagName==='P'&&n.querySelector('img')&&!n.textContent.replace(/​/g,'').trim()));
+ const isEmpty=n=>(n.nodeType===3&&!n.textContent.replace(/​/g,'').trim())||(n.nodeType===1&&n.tagName==='BR')||(n.nodeType===1&&!isImg(n)&&!n.querySelector('img,hr')&&!n.textContent.replace(/​/g,'').trim());
+ // only the screenshots AFTER the last text of the block go to the block gallery; screenshots between paragraphs stay where they were placed
+ let last=-1;L.forEach((n,i)=>{if(!isImg(n)&&!isEmpty(n))last=i});
+ L.forEach((n,i)=>{if(i>last&&isImg(n)){if(n.hasAttribute&&n.hasAttribute('data-g'))gl=n.getAttribute('data-g')||gl;(n.tagName==='IMG'?[n]:[...n.querySelectorAll('img')]).forEach(im=>imgs.push(im.getAttribute('src')))}else if(!(i>last&&isEmpty(n)))txt.appendChild(n.cloneNode(true))});return{text:txt.innerHTML.trim(),imgs,gl}}
 function blOpen(hi){const d=sysCur();if(!d)return;const t=document.createElement('template');t.innerHTML=sanitIt(d.html||'');const s=blNodes(t.content,hi);if(!s)return;const sp=blSplit(s.L);
  blkEd={doc:d.id,hi,isNew:false,title:s.h?s.h.textContent.replace(/​/g,''):'',lay:s.h&&s.h.getAttribute('data-bl')==='h'?'h':'v',text:sp.text,imgs:sp.imgs,gl:sp.gl};R();setTimeout(()=>{const e=document.querySelector('.bled .blti')||$('#sysed');if(e)e.focus()},60)}
 function blNew(lay){const d=sysCur();if(!d)return;blkEd={doc:d.id,hi:null,isNew:true,title:'',lay,text:'',imgs:[],gl:'a'};R();setTimeout(()=>{const e=document.querySelector('.bled .blti');if(e){e.focus();e.scrollIntoView({block:'center',behavior:'smooth'})}},60)}
@@ -5284,19 +5289,22 @@ setTimeout(()=>{UND.last=undJ();undBtn()},1500);
 
 
 // ===== Screenshot groups: keep only images inside a group, text always stays outside (in order)
-function ngPure(root){let ch=false;const doc=root.ownerDocument||document;
- root.querySelectorAll('div[data-g]').forEach(g=>{if(!g.isConnected&&!root.contains(g))return;
-  // a group nested inside a paragraph → lift it to the top level
-  let top=g;while(top.parentNode&&top.parentNode!==root)top=top.parentNode;if(top!==g&&top.parentNode===root){root.insertBefore(g,top.nextSibling);ch=true}
-  const imgs=[],before=[],after=[];let seen=false;
+function ngPure(root){let ch=false;const doc=root.ownerDocument||document,Z=/​/g,TXT=/^(P|H[1-6]|UL|OL|BLOCKQUOTE|SPAN|B|I|U|S|STRONG|EM|A|CODE|PRE)$/;
+ root.querySelectorAll('div[data-g]').forEach(g=>{if(!root.contains(g))return;
+  // a group stuck inside a paragraph/heading → move it right after that element (never out of its block)
+  const pp=g.parentNode;if(pp&&pp!==root&&pp.nodeType===1&&/^(P|SPAN|B|I|U|STRONG|EM|H[1-6]|LI|BLOCKQUOTE)$/.test(pp.tagName)){pp.after(g);ch=true}
+  const box=g.parentNode;if(!box)return;const imgs=[],before=[],after=[];let seen=false;
   [...g.childNodes].forEach(n=>{if(n.nodeType===1&&n.tagName==='IMG'){imgs.push(n);seen=true;return}
-   if(n.nodeType===3){if(!n.textContent.replace(/​/g,'').trim()){n.remove();return}(seen?after:before).push(n);ch=true;return}
-   if(n.nodeType===1){const ii=[...n.querySelectorAll('img')];if(ii.length){ii.forEach(x=>imgs.push(x));seen=true;ch=true;if((n.textContent||'').replace(/​/g,'').trim())after.push(n);else n.remove();return}
-    if(n.tagName==='BR'){n.remove();return}if(!(n.textContent||'').replace(/​/g,'').trim()){n.remove();return}(seen?after:before).push(n);ch=true}});
+   if(n.nodeType===3){if(!n.textContent.replace(Z,'').trim()){n.remove();return}(seen?after:before).push(n);ch=true;return}
+   if(n.nodeType!==1)return;if(n.tagName==='BR'){n.remove();ch=true;return}
+   const ii=[...n.querySelectorAll('img')],tx=(n.textContent||'').replace(Z,'').trim();
+   if(ii.length){if(!tx&&(n.tagName==='P'||(n.tagName==='DIV'&&!n.attributes.length))){ii.forEach(x=>imgs.push(x));n.remove();seen=true;ch=true}return}
+   if(!tx){n.remove();ch=true;return}if(TXT.test(n.tagName)||(n.tagName==='DIV'&&!n.attributes.length)){(seen?after:before).push(n);ch=true}});
   const wrap=n=>{if(n.nodeType===3){const p=doc.createElement('p');p.appendChild(n);return p}return n};
-  before.forEach(n=>root.insertBefore(wrap(n),g));let ref=g.nextSibling;after.forEach(n=>root.insertBefore(wrap(n),ref));
-  imgs.forEach(im=>{if(im.parentNode!==g)g.appendChild(im)});[...g.childNodes].forEach(n=>{if(!(n.nodeType===1&&n.tagName==='IMG'))n.remove()});
-  if(imgs.length<2){const p=doc.createElement('p');imgs.forEach(im=>p.appendChild(im));if(imgs.length)root.insertBefore(p,g);g.remove();ch=true}});
+  before.forEach(n=>box.insertBefore(wrap(n),g));let ref=g.nextSibling;after.forEach(n=>box.insertBefore(wrap(n),ref));
+  imgs.forEach(im=>{if(im.parentNode!==g)g.appendChild(im)});
+  const left=[...g.childNodes].filter(n=>n.nodeType===1);
+  if(left.length<2&&left.every(n=>n.tagName==='IMG')){const p=doc.createElement('p');left.forEach(im=>p.appendChild(im));if(left.length)box.insertBefore(p,g);g.remove();ch=true}});
  return ch}
 function ngPureHtml(h){if(!h||h.indexOf('data-g')<0)return h;const t=document.createElement('template');t.innerHTML=h;return ngPure(t.content)?t.innerHTML:h}
 {const _s=sanit;sanit=function(h){return _s(ngPureHtml(String(h==null?'':h)))}}
