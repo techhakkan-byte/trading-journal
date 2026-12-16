@@ -1512,7 +1512,7 @@ blockquote[data-co="f"]{--coc:#a78bfa;font-family:ui-monospace,Menlo,Consolas,mo
 .bltx:empty:before{content:attr(data-ph);color:var(--mu)}
 .bledi{min-width:0;display:flex;flex-direction:column;gap:8px}.blgl{display:flex}.blgl .glcy{background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx)}
 .blims{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.lay-h .blims{grid-template-columns:repeat(2,minmax(0,1fr))}
-.blim1{position:relative;border-radius:10px;overflow:hidden;background:#fff;aspect-ratio:16/10;cursor:grab}.blim1 img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block;cursor:zoom-in}.blim1 button{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;cursor:pointer}.blim1 button:hover{background:#e11d48}.blim1.ov{outline:3px solid var(--p,#c6f366)}
+.blim1{position:relative;border-radius:10px;overflow:hidden;background:#fff;aspect-ratio:16/10;cursor:grab}.blim1 img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block;cursor:zoom-in}.blim1 button{position:absolute;top:6px;right:6px;width:28px;height:28px;z-index:2;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;cursor:pointer}.blim1 button:hover{background:#e11d48}.blim1.ov{outline:3px solid var(--p,#c6f366)}
 .bladd{width:100%;text-align:center}
 .bleda{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
 .bladdbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border:1px dashed var(--bd);border-radius:18px}.bladdbar .nb{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;padding:8px 13px}.bladdbar .mu{font-size:12px}
@@ -4155,7 +4155,7 @@ document.addEventListener('drop',ev=>{if(!GLD)return;const e=$('#sysed');if(!e||
  if(tg&&tg!==src){const side=glSide(tg,ev);let G=tg.closest('[data-g]');
   if(!G){G=document.createElement('div');G.setAttribute('data-g','a');const holder=tg.parentNode&&tg.parentNode!==e&&syIsImgEl(tg.parentNode)?tg.parentNode:tg;holder.parentNode.insertBefore(G,holder);G.appendChild(tg);if(holder!==tg&&!holder.querySelector('img'))holder.remove()}
   if(side==='before')G.insertBefore(src,tg);else G.insertBefore(src,tg.nextSibling);toast(side==='on'?'Скрины сгруппированы':'Порядок изменён',1300)}
- else{let r=document.caretRangeFromPoint?document.caretRangeFromPoint(ev.clientX,ev.clientY):null;const p=document.createElement('p');p.appendChild(src);let blk=r&&r.startContainer;while(blk&&blk.parentNode!==e)blk=blk.parentNode;if(blk&&blk.parentNode===e)e.insertBefore(p,blk.nextSibling);else e.appendChild(p);const s=document.createElement('p');s.innerHTML='​';p.parentNode.insertBefore(s,p);toast('Скрин вынесен отдельно',1300)}
+ else{let r=document.caretRangeFromPoint?document.caretRangeFromPoint(ev.clientX,ev.clientY):null;const p=document.createElement('p');p.appendChild(src);dropAtCaret(e,r,p);toast('Скрин вынесен отдельно',1300)}
  glClean(e,oldP);sysIn();glPrep()},true);
 function glClean(e,oldP){e.querySelectorAll('[data-g]').forEach(G=>{const n=G.querySelectorAll('img').length;if(n===0)G.remove();else if(n===1){const im=G.querySelector('img'),p=document.createElement('p');p.appendChild(im);G.replaceWith(p)}});if(oldP&&oldP!==e&&oldP.parentNode&&oldP.tagName==='P'&&!oldP.textContent.trim()&&!oldP.querySelector('img'))oldP.remove()}
 /* в редакторе: включить перетаскивание при каждом рендере; в контенте помощь */
@@ -4213,9 +4213,9 @@ function blImg(hi){const i=document.createElement('input');i.type='file';i.accep
 /* ===== Esc для панели, ✕ на скринах, редактор отдельного блока как в торговом плане ===== */
 document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;const b=document.getElementById('sybub');if(b&&b.classList.contains('on')){b.classList.remove('on');try{fmtClose()}catch(e){}const s=getSelection();try{if(s&&s.rangeCount)s.collapseToEnd()}catch(e){}ev.stopPropagation()}},true);
 /* --- ✕ удаление скрина при наведении --- */
-function syIxPos(im){let x=$('#syix');if(!x){x=document.createElement('button');x.id='syix';x.type='button';x.title='Удалить скрин';x.setAttribute('aria-label','Удалить скрин');x.textContent='✕';x.onmousedown=e=>e.preventDefault();x.onclick=syIxDel;document.body.appendChild(x);x.addEventListener('mouseleave',e=>{if(!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.syrd img,#sysed img')))x.style.display='none'})}
+function syIxPos(im){let x=$('#syix');if(!x){x=document.createElement('button');x.id='syix';x.type='button';x.title='Удалить скрин';x.setAttribute('aria-label','Удалить скрин');x.textContent='✕';x.draggable=false;x.onpointerdown=e=>{e.preventDefault();e.stopPropagation();syIxDel()};x.onmousedown=e=>{e.preventDefault();e.stopPropagation()};x.onclick=e=>{e.preventDefault();e.stopPropagation()};document.body.appendChild(x);x.addEventListener('mouseleave',e=>{if(!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.syrd img,#sysed img')))x.style.display='none'})}
  if(!im){x.style.display='none';x._im=null;return}const r=im.getBoundingClientRect();if(r.width<60){x.style.display='none';return}x._im=im;x.classList.remove('arm');x.textContent='✕';x.style.display='grid';x.style.top=(r.top+8)+'px';x.style.left=(r.right-36)+'px'}
-function syIxDel(){const x=$('#syix'),im=x&&x._im;if(!im)return;if(!x.classList.contains('arm')){x.classList.add('arm');x.textContent='Удалить?';x.style.left=(im.getBoundingClientRect().right-92)+'px';return}x.style.display='none';
+function syIxDel(){const x=$('#syix'),im=x&&x._im;if(!im)return;x.style.display='none';
  if(im.closest('#sysed')&&!blkEd){const e=$('#sysed'),p=im.parentNode;im.remove();glClean(e,p);sysIn();toast('Скрин удалён');return}
  if(im.closest('.syrd')&&im.dataset.ii!=null){const ii=+im.dataset.ii;syMut(c=>{const L=c.querySelectorAll('img'),t=L[ii];if(t){const p=t.parentNode;t.remove();glClean(c,p)}});toast('Скрин удалён')}}
 document.addEventListener('mouseover',ev=>{const t=ev.target;if(!t||!t.closest||t.closest('#syix'))return;const im=t.closest('.syrd img[data-ii],#sysed img');if(im&&!(blkEd&&im.closest('#sysed')))syIxPos(im);else if(!t.closest('#sygt'))syIxPos(null)});
@@ -4315,7 +4315,7 @@ function deDel(i){if(!confirmDel('deb'+i))return;deSyncAll();DE.blocks.splice(i,
 function deLay(i,v){DE.blocks[i].lay=v;const c=document.querySelector(`.deblk[data-bi="${i}"]`);if(c){c.querySelector('.bledb').className='bledb lay-'+v;c.querySelectorAll('.bledh .blctl button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}deSched()}
 function deTitle(i,v){DE.blocks[i].title=v;deSched()}
 function deImgsHtml(i){const B=DE.blocks[i];const nx=GLV[(GLV.findIndex(x=>x[0]===B.gl)+1)%GLV.length];
- return`${B.imgs.length>1?`<div class='blgl'><button type='button' class='glcy' title='Сменить вариант: дальше «${nx[1]}»' onclick='deGl(${i})'>${GLI[B.gl]||GLI.a}<span>${glName(B.gl)}</span><b>›</b></button></div>`:''}<div class='blims'>${B.imgs.map((u,k)=>`<span class='blim1' draggable='true' ondragstart='deDS(event,${i},${k})' ondragover='event.preventDefault();this.classList.add("ov")' ondragleave='this.classList.remove("ov")' ondrop='deDrop(event,${i},${k})'><img loading='lazy' decoding='async' src='${u}' alt='' onclick='lbOpen(DE.blocks[${i}].imgs,${k})'><button type='button' aria-label='Убрать скрин' onclick='deRm(${i},${k})'>✕</button></span>`).join('')}</div><button type='button' class='paddi bladd' onclick='dePick(${i})'>${IMG} Скрины блока (снизу / справа)</button>`}
+ return`${B.imgs.length>1?`<div class='blgl'><button type='button' class='glcy' title='Сменить вариант: дальше «${nx[1]}»' onclick='deGl(${i})'>${GLI[B.gl]||GLI.a}<span>${glName(B.gl)}</span><b>›</b></button></div>`:''}<div class='blims'>${B.imgs.map((u,k)=>`<span class='blim1' draggable='true' ondragstart='deDS(event,${i},${k})' ondragover='event.preventDefault();this.classList.add("ov")' ondragleave='this.classList.remove("ov")' ondrop='deDrop(event,${i},${k})'><img loading='lazy' decoding='async' src='${u}' alt='' onclick='lbOpen(DE.blocks[${i}].imgs,${k})'><button type='button' draggable='false' aria-label='Убрать скрин' title='Убрать скрин' onpointerdown='event.preventDefault();event.stopPropagation();deRm(${i},${k})' onmousedown='event.preventDefault();event.stopPropagation()' onclick='event.stopPropagation()'>✕</button></span>`).join('')}</div><button type='button' class='paddi bladd' onclick='dePick(${i})'>${IMG} Скрины блока (снизу / справа)</button>`}
 function deRef(i){const a=document.getElementById('dei'+i);if(a)a.innerHTML=deImgsHtml(i)}
 function deGl(i){const B=DE.blocks[i];B.gl=GLV[(GLV.findIndex(x=>x[0]===B.gl)+1)%GLV.length][0];deRef(i);deSched()}
 function deRm(i,k){DE.blocks[i].imgs.splice(k,1);deRef(i);deSched()}
@@ -4494,7 +4494,7 @@ document.addEventListener('drop',ev=>{if(!NGD)return;const d=NGD,root=d.root;NGD
  const tg=ev.target.closest&&ev.target.closest('img');const msg=s=>toast(s==='on'?'Скрины сгруппированы':'Порядок изменён',1300);
  if(root.matches('.ntvm')){if(!tg||tg===d.im)return;const ti=[...root.querySelectorAll('img')].indexOf(tg),side=glSide(tg,ev);ngMut(c=>{const L=c.querySelectorAll('img');if(L[d.ii]&&L[ti])glPlace(c,L[d.ii],L[ti],side)});msg(side);return}
  if(tg&&tg!==d.im&&root.contains(tg)){const side=glSide(tg,ev);glPlace(root,d.im,tg,side);msg(side)}
- else{const src=d.im,oldP=src.parentNode,r=document.caretRangeFromPoint?document.caretRangeFromPoint(ev.clientX,ev.clientY):null,p=document.createElement('p');p.appendChild(src);let b=r&&r.startContainer;while(b&&b.parentNode!==root)b=b.parentNode;if(b&&b.parentNode===root)root.insertBefore(p,b.nextSibling);else root.appendChild(p);const s=document.createElement('p');s.innerHTML='​';root.insertBefore(s,p);glClean(root,oldP);toast('Скрин вынесен отдельно',1300)}
+ else{const src=d.im,oldP=src.parentNode,r=document.caretRangeFromPoint?document.caretRangeFromPoint(ev.clientX,ev.clientY):null,p=document.createElement('p');p.appendChild(src);dropAtCaret(root,r,p);glClean(root,oldP);toast('Скрин вынесен отдельно',1300)}
  ngIn(root);ngPrep()},true);
 /* group bar on hover: switch layout / ungroup */
 function ngBar(g){let t=$('#ngt');if(!t){t=document.createElement('div');t.id='ngt';t.className='galtg glbar';document.body.appendChild(t);t.addEventListener('mouseleave',e=>{if(!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('[data-g]')))t.style.display='none'})}
@@ -5292,7 +5292,7 @@ setTimeout(()=>{UND.last=undJ();undBtn()},1500);
 function ngPure(root){let ch=false;const doc=root.ownerDocument||document,Z=/​/g,TXT=/^(P|H[1-6]|UL|OL|BLOCKQUOTE|SPAN|B|I|U|S|STRONG|EM|A|CODE|PRE)$/;
  root.querySelectorAll('div[data-g]').forEach(g=>{if(!root.contains(g))return;
   // a group stuck inside a paragraph/heading → move it right after that element (never out of its block)
-  const pp=g.parentNode;if(pp&&pp!==root&&pp.nodeType===1&&/^(P|SPAN|B|I|U|STRONG|EM|H[1-6]|LI|BLOCKQUOTE)$/.test(pp.tagName)){pp.after(g);ch=true}
+  const pp=g.parentNode;if(pp&&pp!==root&&pp.nodeType===1&&/^(P|SPAN|B|I|U|STRONG|EM|H[1-6])$/.test(pp.tagName)){pp.after(g);ch=true}
   const box=g.parentNode;if(!box)return;const imgs=[],before=[],after=[];let seen=false;
   [...g.childNodes].forEach(n=>{if(n.nodeType===1&&n.tagName==='IMG'){imgs.push(n);seen=true;return}
    if(n.nodeType===3){if(!n.textContent.replace(Z,'').trim()){n.remove();return}(seen?after:before).push(n);ch=true;return}
@@ -5324,4 +5324,15 @@ document.addEventListener('beforeinput',ev=>{const r=ev.target&&ev.target.closes
 /* position sessions = Settings → Сессии; migrate old English names */
 function sessMig(){if(!S||S.sessMig2)return;const M={'Frankfurt':'Франкфурт','London':'Лондон','New York':'Нью-Йорк','Asia':'Азия','Out of KZ':'Вне киллзоны'},L=tsL();let n=0;(S.positions||[]).forEach(p=>{const r=M[p.sess];if(r){p.sess=r;n++;if(!L.includes(r))L.push(r)}});S.sessMig2=1;if(n)save()}
 setTimeout(sessMig,1200);setTimeout(sessMig,6000);
+
+/* drop a screenshot exactly where the caret points — inside quotes/blocks too, never pushed to the end of the section */
+function dropAtCaret(root,r,p){dropAtCaret0(root,r,p);const sep=()=>{const x=document.createElement('p');x.innerHTML='\u200b';return x};const pv=p.previousElementSibling,nx=p.nextElementSibling;if(pv&&syIsImgEl(pv))p.before(sep());if(nx&&syIsImgEl(nx))p.after(sep())}
+function dropAtCaret0(root,r,p){let el=r&&r.startContainer;if(el&&el.nodeType===3)el=el.parentNode;
+ if(!el||!root.contains(el)||el.closest('[data-g]')&&root.contains(el.closest('[data-g]'))){const g=el&&el.closest&&el.closest('[data-g]');if(g&&root.contains(g)){g.after(p)}else root.appendChild(p);return}
+ let blk=el.closest('p,h1,h2,h3,h4,h5,h6,pre');if(blk&&!root.contains(blk))blk=null;
+ const li=el.closest('li');if(li&&root.contains(li)){const L=li.closest('ul,ol');(L&&root.contains(L)?L:li).after(p);return}
+ if(blk&&blk!==root){
+  if(r.startOffset===0&&(r.startContainer===blk||r.startContainer===blk.firstChild))blk.before(p);else blk.after(p);return}
+ if(el===root){const c=root.childNodes[r.startOffset];c?root.insertBefore(p,c):root.appendChild(p);return}
+ const c=el.childNodes[r.startOffset];c?el.insertBefore(p,c):el.appendChild(p)}
 </script></body></html>
