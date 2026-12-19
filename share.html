@@ -36,6 +36,9 @@ small.pot{display:block;font-size:10.5px;font-style:italic;color:var(--mu);margi
 tr.x td{border-top:0;padding:4px 8px 18px}.xb{background:rgba(0,0,0,.18);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;display:grid;gap:12px}
 .xl{font-size:10.5px;letter-spacing:.12em;font-weight:700;color:var(--mu);margin-bottom:4px}.xt{white-space:pre-wrap;word-break:break-word;font-size:13px}
 .xi{display:flex;gap:8px;flex-wrap:wrap}.xi img{max-width:min(100%,520px);max-height:300px;border-radius:10px;background:#fff;cursor:zoom-in}
+.bls{display:grid;gap:10px}.bl{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.025);display:grid;gap:8px}.blh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.blh b{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin-right:4px}.tfc{font-size:11px;font-weight:600;border:1px solid var(--bd);border-radius:7px;padding:1px 7px}
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qc{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.025)}.qr{display:inline-flex;align-items:center;gap:3px;letter-spacing:0}.qr i{width:14px;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}.qr i.on{background:var(--p)}.qr em{font-style:normal;font-weight:600;color:var(--tx);margin-left:5px;font-size:11px}
+@media(max-width:760px){.qg{grid-template-columns:1fr}}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}.lb.on{display:flex}.lb img{max-width:96vw;max-height:94vh;border-radius:8px;background:#fff}
 .msg{max-width:460px;margin:18vh auto;text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:28px}
 .msg b{font-size:17px;display:block;margin-bottom:6px}
@@ -68,13 +71,15 @@ fetch(URL_+'/rest/v1/rpc/tj_share_get',{method:'POST',headers:{'apikey':KEY,'Aut
  .then(function(r){if(!r.ok)throw 0;return r.json()})
  .then(function(d){if(!d||typeof d!=='object'||!Array.isArray(d.pos)){fail('Ссылка отключена','Владелец отозвал доступ или ссылка устарела');return}D=clean(d);render()})
  .catch(function(){fail('Не удалось загрузить журнал','Попробуй обновить страницу позже')});
-function clean(d){var o={name:String(d.name||'Журнал сделок').slice(0,80),at:String(d.at||''),usd:!!d.usd,img:!!d.img,note:!!d.note,priv:!!d.priv,accs:{},types:{},pos:[]};
+function clean(d){var o={name:String(d.name||'Журнал сделок').slice(0,80),at:String(d.at||''),usd:!!d.usd,img:!!d.img,note:!!d.note,priv:!!d.priv,rev:!!d.rev,accs:{},types:{},pos:[]};
  if(d.accs&&typeof d.accs==='object')Object.keys(d.accs).slice(0,50).forEach(function(k){o.accs[String(k)]=String(d.accs[k]).slice(0,60)});
  if(d.types&&typeof d.types==='object')Object.keys(d.types).slice(0,500).forEach(function(k){o.types[String(k)]=String(d.types[k]).slice(0,60)});
  d.pos.slice(0,5000).forEach(function(p,i){if(!p||!isD(p.d))return;var q={i:i,d:p.d,pair:String(p.pair||'').slice(0,30),dir:p.dir==='S'?'S':'L',setup:String(p.setup||'').slice(0,200),tf:String(p.tf||'').slice(0,10),r:num(p.r),res:['W','L','B','M'].indexOf(p.res)>=0?p.res:'B',acc:String(p.acc||''),grp:p.grp!=null?String(p.grp):''};
   if(o.usd)q.pnl=num(p.pnl);if(p.mr!=null&&isFinite(+p.mr))q.mr=+p.mr;
   if(o.img&&Array.isArray(p.img))q.img=p.img.filter(function(u){return typeof u==='string'&&IMGOK.test(u)}).slice(0,12);
   if(o.note){q.note=String(p.note||'').slice(0,5000);q.cm=String(p.cm||'').slice(0,5000)}
+  if(o.rev){if(Array.isArray(p.bl))q.bl=p.bl.slice(0,30).filter(function(b){return b&&typeof b==='object'}).map(function(b){return{t:String(b.t||'Разбор').slice(0,40),tf:String(b.tf||'').slice(0,60),txt:String(b.txt||'').slice(0,8000),img:o.img&&Array.isArray(b.img)?b.img.filter(function(u){return typeof u==='string'&&IMGOK.test(u)}).slice(0,12):[]}});
+   if(p.qa&&typeof p.qa==='object'){var Q=p.qa;q.qa={an:String(Q.an||'').slice(0,8000),anR:Math.max(0,Math.min(5,Math.round(num(Q.anR)))),dc:String(Q.dc||'').slice(0,8000),dcR:Math.max(0,Math.min(5,Math.round(num(Q.dcR))))}}}
   if(o.priv){q.mw=String(p.mw||'').slice(0,80);q.emo=String(p.emo||'').slice(0,40);q.errs=Array.isArray(p.errs)?p.errs.slice(0,20).map(function(x){return String(x).slice(0,80)}):[]}
   o.pos.push(q)});
  // merge multi-account groups
@@ -104,6 +109,8 @@ function render(){var L=D.pos,s=st(L),multi=Object.keys(D.accs).length>1,at=D.at
    if(o){var x='';
     if(D.note&&p.note)x+='<div><div class="xl">ИСПОЛНЕНИЕ</div><div class="xt">'+E(p.note)+'</div></div>';
     if(D.note&&p.cm)x+='<div><div class="xl">КОММЕНТАРИЙ</div><div class="xt">'+E(p.cm)+'</div></div>';
+    if(D.rev&&p.bl&&p.bl.length)x+='<div><div class="xl">РАЗБОР ПОЗИЦИИ</div><div class="bls">'+p.bl.map(function(b){return'<div class="bl"><div class="blh"><b>'+E(b.t)+'</b>'+(b.tf?b.tf.split(/\s*,\s*/).filter(Boolean).map(function(x){return'<span class="tfc">'+E(x)+'</span>'}).join(''):'')+'</div>'+(b.txt?'<div class="xt">'+E(b.txt)+'</div>':'')+(b.img.length?'<div class="xi">'+b.img.map(function(u){return'<img loading="lazy" alt="" src="'+E(u)+'" data-z="'+E(u)+'">'}).join('')+'</div>':'')+'</div>'}).join('')+'</div></div>';
+    if(D.rev&&p.qa&&(p.qa.an||p.qa.anR||p.qa.dc||p.qa.dcR))x+='<div class="qg">'+[['КАЧЕСТВО АНАЛИЗА',p.qa.an,p.qa.anR],['КАЧЕСТВО РЕШЕНИЯ',p.qa.dc,p.qa.dcR]].map(function(z){return'<div class="qc"><div class="xl" style="display:flex;align-items:center;gap:10px">'+z[0]+(z[2]?'<span class="qr">'+[1,2,3,4,5].map(function(n){return'<i class="'+(n<=z[2]?'on':'')+'"></i>'}).join('')+'<em>'+z[2]+' / 5</em></span>':'')+'</div>'+(z[1]?'<div class="xt">'+E(z[1])+'</div>':'<div class="mu">—</div>')+'</div>'}).join('')+'</div>';
     if(D.priv&&(p.mw||p.emo||(p.errs&&p.errs.length)))x+='<div><div class="xl">ПСИХОЛОГИЯ И ОШИБКИ</div><div class="xt">'+[p.mw?(p.res==='B'?'Причина BE: ':'Причина пропуска: ')+p.mw:'',p.emo?'Состояние: '+p.emo:'',p.errs&&p.errs.length?'Ошибки: '+p.errs.join(', '):''].filter(Boolean).map(E).join('<br>')+'</div></div>';
     if(im.length)x+='<div><div class="xl">СКРИНШОТЫ</div><div class="xi">'+im.map(function(u){return'<img loading="lazy" alt="" src="'+E(u)+'" data-z="'+E(u)+'">'}).join('')+'</div></div>';
     if(!x)x='<div class="mu">Без деталей</div>';

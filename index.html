@@ -5576,17 +5576,18 @@ function ptBeWhy(L){const M=ptU(L).filter(p=>p.res==='B'&&p.mw);if(!M.length)ret
 
 // ===== Share journal (read-only link)
 var SHSQL=null,shV=null,jxBusy=false,shTm=null,shErr='';
-function shCfg(){const s=S.share=S.share||{};if(!s.acc)s.acc=S.accounts.map(a=>a.id);if(s.usd==null)s.usd=false;if(s.img==null)s.img=true;if(s.note==null)s.note=true;if(s.priv==null)s.priv=false;if(s.auto==null)s.auto=true;if(!s.name)s.name='Мой журнал сделок';return s}
+function shCfg(){const s=S.share=S.share||{};if(!s.acc)s.acc=S.accounts.map(a=>a.id);if(s.usd==null)s.usd=false;if(s.img==null)s.img=true;if(s.note==null)s.note=true;if(s.priv==null)s.priv=false;if(s.auto==null)s.auto=true;if(s.rev==null)s.rev=true;if(!s.name)s.name='Мой журнал сделок';return s}
 function shTok(){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',b=new Uint8Array(40);crypto.getRandomValues(b);let t='';for(const x of b){if(x<248)t+=A[x%62];if(t.length===36)break}return t.length===36?t:shTok()}
 function shUrl(){const s=shCfg();return s.tok?location.origin+location.pathname.replace(/[^\/]*$/,'')+'share.html#'+s.tok:''}
 function shSnap(){const s=shCfg(),acc=new Set(s.acc),IM=/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/img\/[A-Za-z0-9._\/-]+$/,EN=new Map((typeof errL==='function'?errL():[]).map(e=>[e.id,e.name])),T={},accs={};
  const P=S.positions.filter(p=>acc.has(p.acc)&&p.res!=='O'&&/^\d{4}-\d{2}-\d{2}$/.test(p.date||''));
  P.forEach(p=>{accs[p.acc]=(A(p.acc)||{}).name||'';if(p.setup&&!(p.setup in T)){const t=btTy(p.setup);if(t)T[p.setup]=t}});
- return{v:1,name:String(s.name).slice(0,80),at:new Date().toISOString(),usd:!!s.usd,img:!!s.img,note:!!s.note,priv:!!s.priv,accs,types:T,
+ return{v:1,name:String(s.name).slice(0,80),at:new Date().toISOString(),usd:!!s.usd,img:!!s.img,note:!!s.note,priv:!!s.priv,rev:!!s.rev,accs,types:T,
   pos:P.map(p=>{const o={d:p.date,pair:p.pair||'',dir:p.dir==='S'?'S':'L',setup:p.setup||'',tf:p.tf||'',r:+p.r||0,res:p.res,acc:p.acc};if(p.grp)o.grp=String(p.grp);
    if(s.usd)o.pnl=Math.round((+p.pnl||0)*100)/100;if(p.mr!=null&&(p.res==='M'||p.res==='B'))o.mr=+p.mr;
    if(s.img){const I=(p.img||[]).filter((u,i,arr)=>typeof u==='string'&&IM.test(u)&&arr.indexOf(u)===i);if(I.length)o.img=I}
    if(s.note){if(p.note)o.note=String(p.note);if(p.comment)o.cm=String(p.comment)}
+   if(s.rev){const BL={tf:'Разбор чарта',upd:'Обновление',plan:'План',adapt:'Адаптация',review:'Ревью'},B=(p.blocks||[]).filter(b=>b&&((b.txt||'').trim()||(s.img&&(b.img||[]).some(u=>IM.test(u))))).map(b=>{const x={t:BL[b.type||'tf']||'Разбор',tf:String(b.tf||'').slice(0,60),txt:String(b.txt||'').slice(0,8000)};if(s.img){const I=(b.img||[]).filter(u=>typeof u==='string'&&IM.test(u));if(I.length)x.img=I}return x});if(B.length)o.bl=B;const q=p.qa||{},Q={};if(q.an)Q.an=String(q.an).slice(0,8000);if(+q.anR)Q.anR=+q.anR;if(q.dc)Q.dc=String(q.dc).slice(0,8000);if(+q.dcR)Q.dcR=+q.dcR;if(Object.keys(Q).length)o.qa=Q}
    if(s.priv){if(p.mw)o.mw=p.mw;if(p.emo)o.emo=p.emo;if(p.errs&&p.errs.length)o.errs=p.errs.map(x=>EN.get(x)).filter(Boolean)}
    return o})}}
 async function shPush(){const s=shCfg();if(!s.on||!s.tok)return;if(!CL.sb||!CL.user){shErr='Войди в облачную синхронизацию, чтобы ссылка работала';shRe();return}
@@ -5614,6 +5615,7 @@ ${opt('Аккаунты','Какие счета попадут в ссылку',
 ${opt('Суммы','Доллары косвенно показывают размер счёта',seg('usd',false,true,'Только R','R и $'))}
 ${opt('Скриншоты','',tg(s.img,'shSet("img",this.checked)'))}
 ${opt('Исполнение и комментарии','',tg(s.note,'shSet("note",this.checked)'))}
+${opt('Разбор позиции и качество','Блоки разбора, качество анализа и качество решения',tg(s.rev,'shSet("rev",this.checked)'))}
 ${opt('Ошибки, эмоции, причины Miss / BE','Личное — по умолчанию скрыто',tg(s.priv,'shSet("priv",this.checked)'))}
 ${opt('Обновление','«Авто» — ссылка обновляется после каждого сохранения',seg('auto',true,false,'Авто','Вручную'))}
 <div class='row' style='margin-top:14px;gap:8px;flex-wrap:wrap'>${s.on?`<button type='button' class='nb' onclick='shPush()'>↻ Обновить сейчас</button><span style='flex:1'></span><button type='button' class='nb' style='color:var(--r)' onclick='shNew()'>Отозвать и создать новую</button>`:''}</div>
