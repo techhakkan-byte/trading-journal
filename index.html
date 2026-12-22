@@ -5629,4 +5629,11 @@ function shTheme(){try{const c=getComputedStyle(document.documentElement),g=v=>c
 
 function syUnBold(f){const all=(f.textContent||'').replace(/\s+/g,'').length;if(!all)return;let b=0;const B=[...f.querySelectorAll('b,strong,h1,h2,h3,h4,h5,h6,[style*="font-weight"]')];const top=B.filter(n=>!B.some(m=>m!==n&&m.contains(n)));top.forEach(n=>b+=(n.textContent||'').replace(/\s+/g,'').length);
  if(b/all<.85)return;f.querySelectorAll('[style*="font-weight"]').forEach(n=>{n.style.fontWeight='';if(!n.getAttribute('style'))n.removeAttribute('style')});f.querySelectorAll('b,strong').forEach(n=>n.replaceWith(...n.childNodes));f.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(n=>{const q=document.createElement('p');q.append(...n.childNodes);n.replaceWith(q)})}
+
+/* ===== вставка: одна картинка не должна вставляться дважды (Windows кладёт в буфер и картинку, и файл скрина) */
+var PDUP={at:0,fp:[]};
+window.addEventListener('paste',()=>{PDUP.at=Date.now();PDUP.fp=[]},true);
+function imgFp(u){return new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data,a=[];for(let i=0;i<d.length;i+=4)a.push((d[i]*3+d[i+1]*6+d[i+2])/10);res({r:im.width/im.height,a})}catch(e){res(null)}};im.onerror=()=>res(null);im.src=u})}
+{const _sh=shrink;shrink=async function(f){const u=await _sh(f);if(!u||Date.now()-PDUP.at>4000)return u;const fp=await imgFp(u);if(!fp)return u;
+ for(const q of PDUP.fp){if(Math.abs(q.r-fp.r)<.02){let d=0;for(let i=0;i<fp.a.length;i++)d+=Math.abs(fp.a[i]-q.a[i]);if(d/fp.a.length<6)return null}}PDUP.fp.push(fp);return u}}
 </script></body></html>
