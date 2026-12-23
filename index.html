@@ -5697,11 +5697,11 @@ async function tgApi(m,fd){const c=tgCfg(),base='https://api.telegram.org/bot'+S
 function tgFD(o){const fd=new FormData();Object.keys(o).forEach(k=>{if(o[k]!=null)fd.append(k,o[k])});return fd}
 function tgEsc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function tgHash(s){let h=0;s=String(s);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)}
-function tgBlob(u){const m=/^data:([^;]+);base64,(.*)$/.exec(u);if(!m)return null;const b=atob(m[2]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m[1]})}
+function tgBlob(u){if(u&&typeof u==='object'&&u.b)return u.b;const m=/^data:([^;]+);base64,(.*)$/.exec(u);if(!m)return null;const b=atob(m[2]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m[1]})}
 function tgImgs(L){return(L||[]).filter(u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^data:image\//.test(u))).slice(0,10)}
 function tgCut(t,n){t=String(t);return t.length>n?t.slice(0,n-1)+'…':t}
 /* отправить или обновить одно сообщение (item={text,imgs}); rec — что уже отправлено */
-async function tgSend(item,rec){const c=tgCfg(),chat=c.chat,text=tgCut(item.text,4000),imgs=tgImgs(item.imgs),h=tgHash(text),ih=tgHash(imgs.map(u=>u.length+':'+u.slice(-40)).join('|'));
+async function tgSend(item,rec){const c=tgCfg(),chat=c.chat,text=tgCut(item.text,4000),imgs=await tgPrep(tgImgs(item.imgs)),h=tgHash(text),ih=tgHash(imgs.map(u=>typeof u==='object'?u.k:u.length+':'+u.slice(-40)).join('|'));
  if(rec&&rec.mids&&rec.mids.length&&rec.ih===ih){if(rec.h===h)return rec;
   try{if(rec.kind==='text'){await tgApi('editMessageText',tgFD({chat_id:chat,message_id:rec.mids[0],text,parse_mode:'HTML'}))}
    else if(rec.kind==='split'){await tgApi('editMessageText',tgFD({chat_id:chat,message_id:rec.mids[rec.mids.length-1],text,parse_mode:'HTML'}))}
@@ -5721,7 +5721,7 @@ function tgDayItem(p,date,b){const t=b.type||'tf',L=[],txt=s=>tgEsc(String(s||''
  const H={tf:'АНАЛИЗ'+(p&&p.pair?' '+p.pair:''),plan:'ПЛАН',adapt:'АДАПТАЦИЯ',upd:'UPD',review:'ИТОГ ДНЯ'}[t]||'РАЗБОР';
  let head='<b>'+tgEsc(H)+'</b>';if(b.tf)head+=' · '+tgEsc(b.tf);if(t==='upd'&&b.dt&&/\d\d:\d\d/.test(b.dt))head+=' · '+tgEsc(b.dt.slice(11,16));L.push(head);
  if((b.txt||'').trim())L.push(txt(b.txt));
- if((t==='plan'||t==='adapt')&&(b.adapt||'').trim())L.push('<b>Когда писать адаптацию</b>\n'+txt(b.adapt));
+ if((t==='plan'||t==='adapt')&&(b.mgmt||'').trim())L.push('<b>Менеджмент</b>\n'+txt(b.mgmt));if((t==='plan'||t==='adapt')&&(b.adapt||'').trim())L.push('<b>Когда писать адаптацию</b>\n'+txt(b.adapt));
  if((t==='plan'||t==='adapt')&&(b.cancel||'').trim())L.push('<b>Что отменяет план</b>\n'+txt(b.cancel));
  return{text:L.join('\n\n'),imgs:b.img||[]}}
 function tgPosItem(M){const P=M[0],res=grpRes?grpRes(M):P.res,R2=M.filter(m=>m.res!=='O'&&m.res!=='M').reduce((z,m)=>z+(+m.r||0),0),L=[];
@@ -5798,4 +5798,9 @@ setTimeout(tgPollStart,2500);
 {const _sv=tgSave;tgSave=async function(){const pl=$('#tgpull');const r=await _sv.apply(this,arguments);const c=tgCfg();c.pull=pl?pl.checked:true;tgSetCfg(c);tgPollStart();return r}}
 
 function tgNormChat(v){v=String(v||'').trim().replace(/^https?:\/\/(www\.)?t(elegram)?\.me\//i,'@').replace(/^web\.telegram\.org\/[a-z]\/#/i,'').replace(/^.*#(-?\d+)$/,'$1');if(/^@?[A-Za-z][A-Za-z0-9_]{3,}$/.test(v))return v[0]==='@'?v:'@'+v;if(/^100\d{6,}$/.test(v))return'-'+v;if(/^-\d{6,}$/.test(v)&&!/^-100/.test(v))return'-100'+v.slice(1);if(/^\d{6,}$/.test(v))return'-100'+v;return v}
+
+/* картинки всегда загружаем в Telegram файлом (по ссылке Telegram иногда не может скачать: WEBPAGE_CURL_FAILED) */
+async function tgFit(bl){if(bl.size<=9.5e6&&/^image\/(jpeg|png|webp)$/.test(bl.type))return bl;try{const u=URL.createObjectURL(bl),im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});const k=Math.min(1,3840/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}catch(e){return bl}}
+async function tgPrep(L){const out=[];for(const u of L){try{let bl=null;if(/^data:/.test(u)){const m=/^data:([^;]+);base64,(.*)$/.exec(u);if(m){const b=atob(m[2]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);bl=new Blob([a],{type:m[1]})}}else{const r=await fetch(u,{referrerPolicy:'no-referrer'});if(r.ok)bl=await r.blob()}
+ if(bl){bl=await tgFit(bl);const o={b:bl,k:u.length+':'+u.slice(-40)};o.toString=()=>o.k;out.push(o)}else out.push(u)}catch(e){out.push(u)}}return out}
 </script></body></html>
