@@ -5691,7 +5691,9 @@ function dshAuto(){if(!CL.user)return;const L=SY().shares||{};if(!Object.values(
 function tgCfg(){try{return JSON.parse(localStorage.getItem('tj_tg')||'{}')||{}}catch(e){return{}}}
 function tgSetCfg(o){try{localStorage.setItem('tj_tg',JSON.stringify(o))}catch(e){}}
 function tgOk(){const c=tgCfg();return/^\d{5,}:[A-Za-z0-9_-]{30,}$/.test(c.token||'')&&/^(@[A-Za-z0-9_]{4,}|-?\d{5,})$/.test(c.chat||'')}
-async function tgApi(m,fd){const c=tgCfg();const r=await fetch('https://api.telegram.org/bot'+c.token+'/'+m,{method:'POST',body:fd,referrerPolicy:'no-referrer'});let j=null;try{j=await r.json()}catch(e){}if(!j||!j.ok){const d=(j&&j.description)||('HTTP '+r.status);throw new Error(d)}return j.result}
+async function tgApi(m,fd){const c=tgCfg(),base='https://api.telegram.org/bot'+String(c.token||'').trim()+'/'+m;let hasFile=false,n=0;const q=new URLSearchParams();if(fd&&fd.forEach)fd.forEach((v,k)=>{n++;if(typeof v!=='string')hasFile=true;else q.append(k,v)});
+ const opt=hasFile?{method:'POST',body:fd}:n?{method:'POST',body:q}:{method:'GET'};opt.referrerPolicy='no-referrer';const r=await fetch(base,opt);const raw=await r.text();let j=null;try{j=JSON.parse(raw)}catch(e){}
+ if(!j||!j.ok){const d=(j&&j.description)||('HTTP '+r.status+(raw?' · '+raw.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,80):''));throw new Error(d)}return j.result}
 function tgFD(o){const fd=new FormData();Object.keys(o).forEach(k=>{if(o[k]!=null)fd.append(k,o[k])});return fd}
 function tgEsc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function tgHash(s){let h=0;s=String(s);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)}
@@ -5740,7 +5742,7 @@ function tgOpen(){const c=tgCfg(),m=$('#modal');m.innerHTML=`<div class='c shm t
 <div class='shopt'><div><b>Отправлять план дня автоматически</b><span class='sm'>После «Сохранить» новые и изменённые блоки уходят в канал сами</span></div><label class='tgl' style='margin:0'><input id='tgauto' type='checkbox' ${c.auto?'checked':''}><i></i></label></div>
 <div id='tgst' class='sm' style='min-height:18px;margin:10px 0'></div>
 <div class='row' style='gap:8px;flex-wrap:wrap'><button class='pfsave' style='flex:none;padding:9px 18px' onclick='tgSave()'>Сохранить и проверить</button><span style='flex:1'></span>${c.token?`<button class='nb' style='color:var(--r)' onclick='tgSetCfg({});tgOpen();toast("Telegram отключён")'>Отключить</button>`:''}</div></div>`;m.style.display='flex'}
-async function tgSave(){const o={token:($('#tgtok').value||'').trim(),chat:tgNormChat($('#tgchat').value),auto:$('#tgauto').checked};tgSetCfg(o);const st=$('#tgst');
+async function tgSave(){const o={token:($('#tgtok').value||'').trim().replace(/^bot/i,'').replace(/\s+/g,''),chat:tgNormChat($('#tgchat').value),auto:$('#tgauto').checked};tgSetCfg(o);const st=$('#tgst');
  if(!tgOk()){st.innerHTML="<span class='r'>Проверь формат токена и канала</span>";return}st.textContent='Проверяю…';
  try{const me=await tgApi('getMe',tgFD({}));const ch=await tgApi('getChat',tgFD({chat_id:o.chat}));const mb=await tgApi('getChatMember',tgFD({chat_id:o.chat,user_id:me.id}));
   const can=mb.status==='creator'||(mb.status==='administrator'&&mb.can_post_messages!==false);st.innerHTML=can?`<span class='g'>✓ Готово: бот @${E(me.username)} может публиковать в «${E(ch.title||o.chat)}»</span>`:`<span class='r'>Бот @${E(me.username)} не админ канала «${E(ch.title||o.chat)}» — дай ему право публиковать сообщения</span>`;if(can)R()}
