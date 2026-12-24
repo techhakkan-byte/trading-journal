@@ -5881,7 +5881,7 @@ async function tgPull(){const c=tgCfg();if(tgPollBusy||!tgOk()||c.pull===false)r
    if(!kind)continue;
    const ex=tgFindBlock(post.message_id,post.chat);
    if(ex){if(ed){if(ex.es){const pe=tgEsParse(text);ex.b.txt=pe.body;if(pe.ph)ex.b.ph=pe.ph}else{ex.b.txt=tgBody(text);ex.b.es=kind==='es'}upd++}continue}
-   if(ed)continue;
+   if(ed){const ib=(S.tgIn||[]).find(x=>x.id===String(post.chat.id)+':'+post.message_id);if(ib){if(kind==='es'){const pe=tgEsParse(text);ib.txt=pe.body;ib.ph=pe.ph||ib.ph}else ib.txt=tgBody(text);ib.kind=kind;upd++;continue}if(Date.now()/1000-post.date>172800)continue}
    const date=tgDate(post.date),p=tgPlanForChat(date,text,post.chat);if(!p){S.tgIn=(S.tgIn||[]).concat([{id:String(post.chat.id)+':'+post.message_id,at:post.date,date,t:tgTime(post.date),kind,ph:kind==='es'?tgEsParse(text).ph:'',txt:kind==='es'?tgEsParse(text).body:tgBody(text),mid:post.message_id,ch:String(post.chat.id)}]).slice(-50);inb++;continue}
    p.days=p.days||{};const d=p.days[date]=p.days[date]||{blocks:[]};d.blocks=d.blocks||[];
    if(kind==='es'){const t=tgTime(post.date),pe=tgEsParse(text);(d.es=d.es||[]).push({id:String(Date.now())+post.message_id,ph:pe.ph||'free',t,m:'',lv:0,txt:pe.body,pos:null,tgIn:{mid:post.message_id,ch:String(post.chat.id)}});add++;continue}
