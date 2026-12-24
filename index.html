@@ -3675,9 +3675,15 @@ async function clSignup(){const em=$('#cl_em').value.trim(),pw=$('#cl_pw').value
  if(error){$('.clmsg').textContent=/disabled|not allowed/i.test(error.message)?'Регистрация закрыта':'Ошибка: '+error.message;return}
  if(data.session)clStart(data.user);else $('.clmsg').textContent='Готово! Откройте письмо на почте и подтвердите email, затем войдите.'}
 async function clLogout(){if(!CL.sb)return;await CL.sb.auth.signOut();CL.on=false;CL.mir={};CL.base={};location.reload()}
-async function clInit(){if(!clCfg())return;try{CL.sb=supabase.createClient(CL.url,CL.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- const {data}=await CL.sb.auth.getSession();if(/type=recovery/.test(location.hash)){CL.recov=true;setTimeout(clNewPw,50)}else if(data&&data.session)clStart(data.session.user);else clGate(true);
- CL.sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){CL.recov=true;setTimeout(clNewPw,50);return}if(ev==='SIGNED_IN'&&ses&&!CL.on&&!CL.recov)clStart(ses.user)})}catch(e){console.warn(e)}}
+async function clInit(){if(!clCfg())return;try{
+ const H=location.hash||'',Q=location.search||'',rec=/type=recovery/.test(H+Q),hp=new URLSearchParams(H.replace(/^#/,'')),qp=new URLSearchParams(Q),errD=hp.get('error_description')||qp.get('error_description'),errC=hp.get('error_code')||qp.get('error_code');
+ if(rec)CL.recov=true;
+ CL.sb=supabase.createClient(CL.url,CL.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ CL.sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){CL.recov=true;setTimeout(clNewPw,50);return}if(ev==='SIGNED_IN'&&ses&&!CL.on&&!CL.recov)clStart(ses.user)});
+ const {data}=await CL.sb.auth.getSession();
+ if(errD||errC){try{history.replaceState(null,'',location.pathname)}catch(e){}clGate(true);setTimeout(()=>{const m=document.querySelector('.clmsg');if(m)m.textContent=/expired|invalid/i.test((errC||'')+' '+(errD||''))?'Ссылка из письма устарела или уже использована. Введите email и нажмите «Забыли пароль?» ещё раз — откройте новую ссылку сразу.':'Ошибка ссылки: '+(errD||errC)},60);return}
+ if(CL.recov){if(data&&data.session)setTimeout(clNewPw,50);else{clGate(true);setTimeout(()=>{const m=document.querySelector('.clmsg');if(m)m.textContent='Не удалось открыть ссылку сброса. Запросите новое письмо через «Забыли пароль?».'},60)}return}
+ if(data&&data.session)clStart(data.session.user);else clGate(true)}catch(e){console.warn(e)}}
 {const _sv=save;save=function(){if(CL.on){S._ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof FS!=='undefined'&&FS.on)fsSched();clSched()}else _sv()}}
 window.addEventListener('beforeunload',e=>{if(CL.on&&(CL.t||CL.busy)){e.preventDefault();e.returnValue=''}});
 clInit();
