@@ -3244,7 +3244,7 @@ function wkNow(){const d=new Date(),k=isoD(d),wd=(d.getDay()+6)%7,m=new Date(d);
 function plansNow(){const w=wkNow();return(S.plans||[]).filter(p=>p.week&&p.week<=w.today&&(p.wend||p.week)>=w.today||p.week===w.mon)}
 function dqBar(){const P=plansNow(),pc=x=>typeof PST==='undefined'||!PST?'#9ca3af':(PST.find(q=>q[0]===(x.pst||'plan'))||PST[0])[2];
  const lbl=P.length===1?`<span>План недели</span><b class='mono'>${E(P[0].pair)}</b><i class='dqd' style='background:${pc(P[0])}'></i>`:P.length?`<span>Планы недели</span><b class='dqn'>${P.length}</b>`:`<span>План на неделю</span>`;
- return`<span class='dsplit'><button class='pfsave dadd' onclick='openPos()'><span style='font-size:16px;line-height:0'>+</span> Записать сделку</button><button class='pfsave dmore' aria-label='Ещё' onclick='dqMenu(this,"add")'><svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg></button></span>`}
+ return`<span class='dsplit'><button class='pfsave dadd' onclick='openPos()'><span style='font-size:16px;line-height:0'>+</span> ${typeof nxOn==='function'&&nxOn()?'Добавить позицию':'Записать сделку'}</button><button class='pfsave dmore' aria-label='Ещё' onclick='dqMenu(this,"add")'><svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg></button></span>`}
 let dqPop=null;function dqClose(){if(dqPop){dqPop.remove();dqPop=null}}
 function dqMenu(btn,kind){if(dqPop){const same=dqPop.dataset.k===kind;dqClose();if(same)return}const w=wkNow(),P=plansNow(),it=(ic,t,sub,f)=>`<button type='button' class='cso dqi' onclick='dqClose();${f}'><span class='dqic'>${ic}</span><span class='dqt'><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
  let h='';if(kind==='plan'){const td=P.find(p=>(p.days||{})[w.today]);
@@ -6845,4 +6845,8 @@ function nxThMenu(btn){const o=document.querySelector('.nxthp');if(o){o.remove()
  setTimeout(()=>{const off=e=>{if(!m.contains(e.target)&&!e.target.closest('.nxthb')){m.remove();document.removeEventListener('pointerdown',off,true)}};document.addEventListener('pointerdown',off,true)})}
 (function(){const _R=R;R=function(){_R.apply(this,arguments);try{if(!nxOn())return;const c=document.querySelector('#app .nxctl');if(c&&!c.querySelector('.nxthb'))c.insertAdjacentHTML('beforeend',nxThBtn());
  const hd=document.querySelector('header');if(hd&&!hd.querySelector('.nxthb')){const ics=[...hd.querySelectorAll('.nb.ic')],last=ics[ics.length-1];if(last)last.insertAdjacentHTML('afterend',nxThBtn())}}catch(e){console.warn(e)}}})();
+
+/* Студия: короткие подписи периодов 1Н / 1М / 3М */
+const NXPL={'Неделя':'1Н','Месяц':'1М','Квартал':'3М'};
+(function(){const _R=R;R=function(){_R.apply(this,arguments);try{if(!nxOn())return;document.querySelectorAll('#app .rvseg button').forEach(b=>{const t=b.textContent.trim();if(NXPL[t]&&b.childElementCount===0){b.textContent=NXPL[t];b.title=t}})}catch(e){}}})();
 </script></body></html>
