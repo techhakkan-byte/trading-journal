@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
+<html lang="ru"><head><meta charset="utf-8"><script>try{history.scrollRestoration='manual';var h=document.documentElement,t=localStorage.getItem('tj_theme');h.dataset.tj=t==='light'?'light':'dark';var r=localStorage.getItem('tj_v1')||'';if(/"sty":"nx"/.test(r.slice(0,200000))||/"sty":"nx"/.test(r)){h.classList.add('nx','nxboot')}}catch(e){}</script><style>html.nxboot body{opacity:0}html.nx body{background:#0b0a0f}html.nx[data-tj=light] body{background:#ecebef}body{transition:opacity .25s ease}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Торговый журнал</title><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@300;400;500&family=Montserrat:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap'>
 <style>
@@ -7880,4 +7880,11 @@ function recCard(){if(!shHold()&&REC.st!=='done')return'';const I=REC.info||{},F
 {const _sm=seaMode;seaMode=function(m){try{S.ui=S.ui||{};S.ui.seaM=m==='all'||m==='arch'?m:'sea';save()}catch(e){}return _sm.apply(this,arguments)}}
 var nxSeaS=null;
 (function(){const _R=R;R=function(){try{if(S&&S!==nxSeaS){nxSeaS=S;const m=(S.ui||{}).seaM;if(m){seaAllT=m==='all';seaArch=m==='arch'}}}catch(e){}return _R.apply(this,arguments)}})();
+
+/* Загрузка: без вспышки старого вида, сверху страницы, возврат на последний раздел */
+var NXLV_OK=['dash','pos','plans','rev','sys','notes','errs','bt','cal','set','posv','planv','dayv','acct'];
+{const _go=go;go=function(v){const r=_go.apply(this,arguments);try{const cur=view;if(NXLV_OK.includes(cur))localStorage.setItem('tj_lastv',JSON.stringify({v:cur,posId:typeof posId!=='undefined'?posId:null,pid:typeof pid!=='undefined'?pid:null,dsel:typeof dsel!=='undefined'?dsel:null}))}catch(e){}return r}}
+(function(){try{const L=JSON.parse(localStorage.getItem('tj_lastv')||'null');if(L&&L.v&&L.v!=='dash'&&NXLV_OK.includes(L.v)){if(L.v==='posv'){if(L.posId!=null&&S.positions.some(p=>p.id===L.posId)){posId=L.posId;go('posv')}}else if(L.v==='planv'||L.v==='dayv'){if(L.pid!=null&&(S.plans||[]).some(p=>p.id===L.pid)){pid=L.pid;if(L.dsel)dsel=L.dsel;go(L.v)}}else go(L.v)}}catch(e){}
+ try{scrollTo(0,0)}catch(e){}
+ const rm=()=>document.documentElement.classList.remove('nxboot');requestAnimationFrame(()=>requestAnimationFrame(rm));setTimeout(rm,1500)})();
 </script></body></html>
